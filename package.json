@@ -15,7 +15,7 @@
     "api",
     "llm",
     "openai",
-    "gemini"
+    "restaurants"
   ],
   "author": "Ko Fujimura",
   "license": "MIT"

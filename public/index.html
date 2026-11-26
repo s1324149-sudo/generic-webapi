@@ -3,42 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>アプリ一覧</title>
+    <meta name="theme-color" content="#f8f5ef">
+    <title>気分ごはん診断｜東京のお店探し</title>
     <style>
-        body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #333; }
-        h1 { font-size: 1.4rem; }
-        ul { list-style: none; padding: 0; }
-        li { padding: 12px 0; border-bottom: 1px solid #eee; }
-        a { font-size: 1.1rem; text-decoration: none; color: #0366d6; }
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap');
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 25px; background: #fff7eb; color: #38271f; font-family: 'DM Sans', 'Noto Sans JP', sans-serif; -webkit-font-smoothing: antialiased; }
+        main { width: min(100%, 720px); padding: 55px 25px 62px; text-align: center; }
+        .brand { display: inline-flex; align-items: center; gap: 10px; color: #262a25; font-size: 15px; font-weight: 700; letter-spacing: -.04em; text-decoration: none; }
+        .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px 10px 10px 3px; background: #c94f31; color: white; }
+        .eyebrow { margin-top: 63px; color: #9b573a; font: 500 10px 'DM Mono', monospace; letter-spacing: .16em; }
+        .eyebrow span { margin-right: 5px; color: #e39a42; font-size: 14px; }
+        h1 { margin: 18px 0 12px; font-size: clamp(36px, 6vw, 55px); line-height: 1.4; letter-spacing: -.07em; }
+        h1 span { color: #c94f31; }
+        p { margin: 0; color: #7d8178; font-size: 13px; line-height: 1.9; }
+        .food-picks { display: flex; justify-content: center; gap: 10px; margin: 17px 0 10px; }
+        .food-picks span { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid #f0dfca; border-radius: 50%; background: #fffdf8; font-size: 20px; box-shadow: 0 4px 12px #91552612; }
+        .start-link { min-width: 215px; height: 49px; display: inline-flex; align-items: center; justify-content: center; gap: 22px; margin-top: 18px; border-radius: 7px; background: linear-gradient(105deg, #c94f31, #d96837); color: white; font-size: 12px; font-weight: 600; text-decoration: none; box-shadow: 0 7px 16px #b34a2c2b; transition: .2s ease; }
+        .start-link:hover { transform: translateY(-2px); background: #ad3d27; }
+        .start-link span { font-size: 16px; }
+        .steps { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 27px; color: #898d84; font-size: 10px; }
+        .steps b { color: #6c736b; font-weight: 500; }
+        .steps i { width: 20px; height: 1px; margin: 0 3px; background: #d8d2c7; }
+        footer { position: fixed; right: 0; bottom: 0; left: 0; min-height: 54px; display: flex; align-items: center; justify-content: center; border-top: 1px solid #e8e3d9; color: #a09f96; font: 9px 'DM Mono', monospace; letter-spacing: .13em; }
+        @media (max-width: 560px) { main { padding: 25px 5px 45px; } .eyebrow { margin-top: 54px; font-size: 8px; } h1 { font-size: 36px; } p { font-size: 11px; } .steps { gap: 7px; font-size: 9px; } }
     </style>
 </head>
 <body>
-    <h1>アプリ一覧</h1>
-    <ul id="appList"></ul>
-
-    <script>
-        // サーバーから .html ファイルの一覧を取得してリンクを表示する
-        async function loadPages() {
-            const response = await fetch('/api/pages');
-            const files = await response.json();
-
-            const list = document.getElementById('appList');
-            if (files.length === 0) {
-                list.innerHTML = '<li>public/ に .html ファイルがありません。</li>';
-                return;
-            }
-
-            files.forEach(name => {
-                const li = document.createElement('li');
-                const a = document.createElement('a');
-                a.href = name;
-                a.textContent = name;
-                li.appendChild(a);
-                list.appendChild(li);
-            });
-        }
-
-        loadPages();
-    </script>
+    <main>
+        <a class="brand" href="/"><span class="brand-mark">味</span><span>気分ごはん</span></a>
+        <div class="eyebrow"><span>✳</span> A GOOD MEAL CAN CHANGE YOUR DAY</div>
+        <h1>今日の気分から、<br><span>食べたいお店</span>を見つけよう。</h1>
+        <div class="food-picks" aria-hidden="true"><span>🍜</span><span>🍛</span><span>🥟</span></div>
+        <p>気分や食べたいものを入力するだけ。AIがあなたに合う<br>東京都内のお店候補を提案します。</p>
+        <a class="start-link" href="mood-food.html">診断をはじめる <span>→</span></a>
+        <div class="steps"><b>気分を入力</b><i></i><b>お店候補を3つご提案</b></div>
+    </main>
+    <footer>GOOD FOOD, GOOD MOOD</footer>
 </body>
 </html>

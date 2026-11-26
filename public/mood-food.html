@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8f5ef">
+    <title>気分ごはん診断｜東京のお店探し</title>
+    <link rel="stylesheet" href="mood-food.css">
+</head>
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <a class="brand" href="/" aria-label="トップページへ"><span class="brand-icon">味</span><span>気分ごはん</span></a>
+            <span class="header-tag"><i></i> TOKYO FOOD FINDER</span>
+        </header>
+
+        <section class="intro" aria-labelledby="pageTitle">
+            <div class="intro-copy">
+                <div class="eyebrow"><span>✳</span> A GOOD MEAL CAN CHANGE YOUR DAY</div>
+                <h1 id="pageTitle">今日は何食べる？<br><span>気分で選ぼう。</span></h1>
+                <p>食べたい気分を入力してね。<br>東京のおいしい候補を見つけます。</p>
+                <div class="intro-note"><span>✦</span> 迷った日の、ごはん探し。</div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <svg viewBox="0 0 360 260" role="presentation">
+                    <ellipse cx="180" cy="225" rx="116" ry="17" fill="#8f392735"/>
+                    <path d="M104 63 266 16" stroke="#996943" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M111 76 273 29" stroke="#996943" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M70 111c4 72 40 112 110 112s106-40 110-112H70Z" fill="#fffaf0" stroke="#e7c9a8" stroke-width="4"/>
+                    <ellipse cx="180" cy="112" rx="110" ry="35" fill="#e9a34f" stroke="#fffaf0" stroke-width="8"/>
+                    <ellipse cx="180" cy="111" rx="94" ry="26" fill="#bd4d2e"/>
+                    <path d="M108 109c19-18 27 18 47 0s27 18 47 0 26 17 47 0" fill="none" stroke="#f5d18a" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M132 103c16 19 25 19 39 0m20 0c14 19 23 19 38 0" fill="none" stroke="#ffe7a8" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="143" cy="110" r="17" fill="#fff3d8"/><circle cx="143" cy="110" r="9" fill="#f0ad43"/>
+                    <path d="M209 91c22-12 38-3 43 11-15 11-32 12-48 2Z" fill="#749150"/>
+                    <path d="M217 98c9-1 17-1 26 3" fill="none" stroke="#e2d98c" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M167 90c10-12 17-10 22 0m-9 2c8-12 16-9 19 1" fill="none" stroke="#80a24f" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="116" cy="114" r="4" fill="#f3c266"/><circle cx="186" cy="124" r="3" fill="#f3c266"/><circle cx="238" cy="108" r="3" fill="#f3c266"/>
+                    <path d="M98 145c19 25 49 42 82 42s63-17 82-42" fill="none" stroke="#e8b68b" stroke-width="3"/>
+                    <path d="M146 47c-9-10 8-15 0-25m34 24c-9-10 8-15 0-25m34 26c-9-10 8-15 0-25" fill="none" stroke="#fff7e6" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+                </svg>
+            </div>
+        </section>
+
+        <form class="input-panel" id="preferencesForm">
+            <div class="field-block mood-field">
+                <label for="moodInput">今日はどんな気分？</label>
+                <textarea id="moodInput" name="mood" maxlength="240" required placeholder="例：仕事で疲れたので、ひとりでゆっくり。あたたかいものを食べたい。"></textarea>
+                <div class="field-foot"><span>気分や食べたいものを自由に入力できます</span><span id="moodCount">0 / 240</span></div>
+            </div>
+
+            <div class="fields-grid">
+                <div class="field-block">
+                    <label for="genreSelect">食べたいジャンル</label>
+                    <select id="genreSelect" name="genre">
+                        <option>おまかせ</option>
+                        <option>和食</option>
+                        <option>ラーメン・麺</option>
+                        <option>肉料理</option>
+                        <option>寿司・海鮮</option>
+                        <option>アジア・エスニック</option>
+                    </select>
+                </div>
+                <div class="field-block">
+                    <label for="budgetSelect">予算（1人あたり）</label>
+                    <select id="budgetSelect" name="budget">
+                        <option>予算は気にしない</option>
+                        <option>1,500円くらいまで</option>
+                        <option>1,500〜3,000円</option>
+                        <option>3,000〜5,000円</option>
+                    </select>
+                </div>
+                <div class="field-block">
+                    <label for="areaSelect">行きたいエリア</label>
+                    <select id="areaSelect" name="area">
+                        <option>エリアはおまかせ</option>
+                        <option>新宿・中野</option>
+                        <option>渋谷・原宿</option>
+                        <option>東京・銀座</option>
+                        <option>上野・浅草</option>
+                        <option>池袋</option>
+                    </select>
+                </div>
+                <div class="field-block">
+                    <label for="sceneSelect">誰と行く？</label>
+                    <select id="sceneSelect" name="scene">
+                        <option>ひとりで</option>
+                        <option>友達と</option>
+                        <option>デートで</option>
+                        <option>家族と</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="submit-button" id="submitButton" type="submit">お店をおすすめしてもらう <span>↗</span></button>
+            <p class="form-note"><span>✦</span> 条件はあとから変えて、何度でも探せます</p>
+        </form>
+
+        <section class="loading-panel" id="loadingPanel" hidden aria-live="polite">
+            <div class="loading-orbit"><span>飯</span></div>
+            <div class="eyebrow">A MOMENT, PLEASE</div>
+            <h2>今日のあなたに合うお店を<br>探しています…</h2>
+            <p>気分と好みに合わせて、東京のお店を選んでいます。</p>
+        </section>
+
+        <section class="results" id="results" hidden aria-live="polite">
+            <div class="results-head">
+                <div>
+                    <div class="eyebrow"><span>✳</span> YOUR MOOD, YOUR MEAL</div>
+                    <h2>今日の気分に合いそうな<br><span>ごはん候補</span>はこちら。</h2>
+                </div>
+                <button type="button" class="retake-button" id="editButton">条件を変える <span>↗</span></button>
+            </div>
+            <div class="answer-summary" id="answerSummary"></div>
+            <div class="recommendations" id="recommendations"></div>
+            <p class="results-note"><span>ⓘ</span> AIによる候補です。営業状況・営業時間・メニュー・価格は、地図やお店の公式情報で確認してください。</p>
+            <a class="official-guide" href="https://www.gotokyo.org/jp/see-and-do/drinking-and-dining/index.html" target="_blank" rel="noopener noreferrer">東京の食をもっと探す <span>↗</span></a>
+        </section>
+
+        <p class="error-message" id="errorMessage" role="alert" hidden></p>
+        <footer><span>GOOD FOOD, GOOD MOOD</span><span>気分ごはん <b>✳</b></span></footer>
+    </main>
+
+    <script>
+        const form = document.getElementById('preferencesForm');
+        const submitButton = document.getElementById('submitButton');
+        const loadingPanel = document.getElementById('loadingPanel');
+        const results = document.getElementById('results');
+        const errorMessage = document.getElementById('errorMessage');
+
+        document.getElementById('moodInput').addEventListener('input', (event) => {
+            document.getElementById('moodCount').textContent = `${event.target.value.length} / 240`;
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorMessage.hidden = true;
+            results.hidden = true;
+            form.hidden = true;
+            loadingPanel.hidden = false;
+            submitButton.disabled = true;
+
+            const answers = {
+                mood: document.getElementById('moodInput').value.trim(),
+                genre: document.getElementById('genreSelect').value,
+                budget: document.getElementById('budgetSelect').value,
+                area: document.getElementById('areaSelect').value,
+                scene: document.getElementById('sceneSelect').value
+            };
+
+            try {
+                const response = await fetch('api/restaurants', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(answers)
+                });
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('APIからJSON以外の応答が返りました。サーバーを再起動してページを読み直してください。');
+                }
+                let result;
+                try {
+                    result = JSON.parse(await response.text());
+                } catch {
+                    throw new Error('APIの応答を読み取れませんでした。もう一度お試しください。');
+                }
+                if (!response.ok) throw new Error(result.error || 'おすすめを作れませんでした。');
+                if (!Array.isArray(result.data) || result.data.length !== 3) {
+                    throw new Error('候補の形式を読み取れませんでした。もう一度お試しください。');
+                }
+                const required = ['name', 'area', 'genre', 'budget', 'reason', 'tryThis'];
+                result.data.forEach((restaurant) => {
+                    if (!restaurant || required.some((key) => typeof restaurant[key] !== 'string')) {
+                        throw new Error('候補の形式を読み取れませんでした。もう一度お試しください。');
+                    }
+                });
+                renderRecommendations(result.data, answers);
+                loadingPanel.hidden = true;
+                results.hidden = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                loadingPanel.hidden = true;
+                form.hidden = false;
+                errorMessage.textContent = error.message || '通信に失敗しました。時間をおいて再度お試しください。';
+                errorMessage.hidden = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        function renderRecommendations(restaurants, answers) {
+            const summary = document.getElementById('answerSummary');
+            summary.replaceChildren();
+            [answers.mood, answers.genre, answers.budget, answers.area, answers.scene].forEach((answer) => {
+                const tag = document.createElement('span');
+                tag.textContent = answer;
+                summary.appendChild(tag);
+            });
+
+            const list = document.getElementById('recommendations');
+            list.replaceChildren();
+            restaurants.forEach((restaurant, index) => {
+                const card = document.createElement('article');
+                card.className = 'restaurant-card';
+                const top = document.createElement('div');
+                top.className = 'restaurant-top';
+                const rank = document.createElement('span');
+                rank.className = 'restaurant-rank';
+                rank.textContent = `PICK 0${index + 1}`;
+                const area = document.createElement('span');
+                area.className = 'restaurant-area';
+                area.textContent = `⌁ ${restaurant.area}`;
+                top.append(rank, area);
+
+                const name = document.createElement('h3');
+                name.textContent = restaurant.name;
+                const tags = document.createElement('div');
+                tags.className = 'restaurant-tags';
+                [restaurant.genre, restaurant.budget].forEach((value) => {
+                    const tag = document.createElement('span');
+                    tag.textContent = value;
+                    tags.appendChild(tag);
+                });
+                const reason = document.createElement('p');
+                reason.className = 'restaurant-reason';
+                reason.textContent = restaurant.reason;
+                const tryThis = document.createElement('p');
+                tryThis.className = 'restaurant-try';
+                const caption = document.createElement('span');
+                caption.textContent = 'おすすめポイント';
+                tryThis.append(caption, document.createTextNode(restaurant.tryThis));
+                const mapLink = document.createElement('a');
+                mapLink.className = 'map-link';
+                mapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${restaurant.name} ${restaurant.area} 東京都`)}`;
+                mapLink.target = '_blank';
+                mapLink.rel = 'noopener noreferrer';
+                mapLink.textContent = '地図で場所を確認する ↗';
+                card.append(top, name, tags, reason, tryThis, mapLink);
+                list.appendChild(card);
+            });
+        }
+
+        document.getElementById('editButton').addEventListener('click', () => {
+            results.hidden = true;
+            form.hidden = false;
+            document.getElementById('moodInput').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

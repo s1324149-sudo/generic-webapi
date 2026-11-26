@@ -9,79 +9,49 @@ const PORT = process.env.PORT || 8080;
 app.use(express.json());
 app.use(express.static('public'));
 
-// ===== 設定 =====
-// 利用するLLMプロバイダを選択します（'openai' または 'gemini'）
-const PROVIDER = 'openai';
-
-// プロバイダごとに利用するモデル
-const MODELS = {
-    openai: 'gpt-6-luna',        // OpenAI（デフォルト）
-    gemini: 'gemini-4-hydrogen', // Google Gemini
-};
-const MODEL = MODELS[PROVIDER];
-
-let promptTemplate;
-try {
-    promptTemplate = fs.readFileSync('prompt.md', 'utf8');
-} catch (error) {
-    console.error('Error reading prompt.md:', error);
-    process.exit(1);
-}
-
+const MODEL = 'gpt-6-luna';
 const OPENAI_API_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
-const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
-// public/ 内の .html 一覧を返す（index.html がこの一覧を使ってリンクを表示する）
-app.get('/api/pages', (req, res) => {
-    const files = fs.readdirSync('public')
-        .filter(name => name.endsWith('.html') && name !== 'index.html');
-    res.json(files);
-});
-
-// 問題数の上限（過剰なリクエストでトークンを浪費しないようにする）
-const MAX_COUNT = 20;
-
-app.post('/api/', async (req, res) => {
+// 入力された気分と条件に合わせた東京都内の飲食店候補を生成します。
+app.post('/api/restaurants', async (req, res) => {
     try {
-        // title と、変数置換に使うその他のキーを受け取る
-        // （prompt.md がプロンプトを定義するので、リクエストでの上書きは許可しない）
-        const { title = 'Generated Content', ...variables } = req.body;
-
-        // count が指定されている場合は 1〜MAX_COUNT の範囲に収める
-        if (variables.count !== undefined) {
-            const count = Number(variables.count);
-            if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) {
-                return res.status(400).json({
-                    error: `count must be an integer between 1 and ${MAX_COUNT}`,
-                });
+        const { mood, genre, budget, area, scene } = req.body || {};
+        const normalizedMood = typeof mood === 'string' ? mood.trim() : '';
+        if (!normalizedMood || normalizedMood.length > 240) {
+            return res.status(400).json({ error: '気分は1〜240文字で入力してください。' });
+        }
+        const choices = {
+            genre: ['和食', 'ラーメン・麺', '肉料理', '寿司・海鮮', 'アジア・エスニック', 'おまかせ'],
+            budget: ['1,500円くらいまで', '1,500〜3,000円', '3,000〜5,000円', '予算は気にしない'],
+            area: ['新宿・中野', '渋谷・原宿', '東京・銀座', '上野・浅草', '池袋', 'エリアはおまかせ'],
+            scene: ['ひとりで', '友達と', 'デートで', '家族と'],
+        };
+        const answers = { mood: normalizedMood, genre, budget, area, scene };
+        for (const [key, allowed] of Object.entries(choices)) {
+            if (!allowed.includes(answers[key])) {
+                return res.status(400).json({ error: '診断の回答が正しくありません。最初からやり直してください。' });
             }
         }
+        const restaurantPrompt = fs.readFileSync('prompt-restaurants.md', 'utf8');
+        const finalPrompt = fillTemplate(restaurantPrompt, answers);
 
-        // prompt.md のテンプレート変数 ${key} をリクエストの値で置換する
-        const finalPrompt = fillTemplate(promptTemplate, variables);
-
-        let result;
-        if (PROVIDER === 'openai') {
-            result = await callOpenAI(finalPrompt);
-        } else if (PROVIDER === 'gemini') {
-            result = await callGemini(finalPrompt);
-        } else {
-            return res.status(400).json({ error: 'Invalid provider configuration' });
+        const result = await callOpenAI(finalPrompt);
+        const validRecommendations = Array.isArray(result)
+            && result.length === 3
+            && result.every((restaurant) => restaurant && ['name', 'area', 'genre', 'budget', 'reason', 'tryThis']
+                .every((key) => typeof restaurant[key] === 'string'));
+        if (!validRecommendations) {
+            throw new Error('The generated restaurant recommendations did not match the required JSON structure.');
         }
 
-        res.json({
-            title: title,
-            data: result,
-        });
-
+        res.json({ title: '今日の気分ごはん', data: result });
     } catch (error) {
-        // 詳細はサーバーログにのみ出力し、クライアントには汎用メッセージを返す
-        console.error('API Error:', error);
-        res.status(500).json({ error: 'Failed to generate content. Please try again.' });
+        console.error('Restaurant API Error:', error);
+        res.status(500).json({ error: 'おすすめを作れませんでした。少し待ってからもう一度お試しください。' });
     }
 });
 
-// prompt.md 内の ${key} を variables の値で安全に置換する
+// プロンプト内の ${key} を values の値で置換する
 function fillTemplate(template, variables) {
     return template.replace(/\$\{(\w+)\}/g, (match, key) => {
         return Object.prototype.hasOwnProperty.call(variables, key)
@@ -107,7 +77,7 @@ async function callOpenAI(prompt) {
             messages: [
                 { role: 'system', content: prompt }
             ],
-            max_completion_tokens: 2000,
+            max_completion_tokens: 4000,
             response_format: { type: "json_object" }
         })
     });
@@ -119,41 +89,6 @@ async function callOpenAI(prompt) {
 
     const data = await response.json();
     const responseText = data.choices[0].message.content;
-    return extractArray(responseText);
-}
-
-async function callGemini(prompt) {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-        throw new Error('GEMINI_API_KEY environment variable is not set');
-    }
-
-    const response = await fetch(`${GEMINI_API_BASE_URL}${MODEL}:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            contents: [{
-                parts: [{ text: prompt }]
-            }],
-            generationConfig: {
-                // 思考型モデルでは思考トークンもこの上限に含まれるため、余裕を持たせる
-                maxOutputTokens: 8192,
-                response_mime_type: "application/json",
-                // クイズ生成に深い思考は不要。HIGH（既定）だと思考で上限に達し JSON が途中で切れることがある
-                thinkingConfig: { thinkingLevel: "LOW" }
-            }
-        })
-    });
-
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error?.message || 'Gemini API error');
-    }
-
-    const data = await response.json();
-    const responseText = data.candidates[0].content.parts[0].text;
     return extractArray(responseText);
 }
 
@@ -173,7 +108,12 @@ function extractArray(responseText) {
     return arrayData;
 }
 
+// APIパスの打ち間違いや古いクライアントにもJSON形式で応答します。
+app.use('/api', (req, res) => {
+    res.status(404).json({ error: 'API endpoint not found. Reload the app and try again.' });
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
-    console.log(`Config: ${PROVIDER} - ${MODEL}`);
+    console.log(`OpenAI model: ${MODEL}`);
 });
