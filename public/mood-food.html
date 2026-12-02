@@ -10,7 +10,7 @@
 <body>
     <main class="shell">
         <header class="topbar">
-            <a class="brand" href="/" aria-label="トップページへ"><span class="brand-icon">味</span><span>気分ごはん</span></a>
+            <a class="brand" href="/" aria-label="トップページへ"><span class="brand-icon">飯</span><span>気分飯</span></a>
             <span class="header-tag"><i></i> TOKYO FOOD FINDER</span>
         </header>
 
@@ -97,7 +97,22 @@
         </form>
 
         <section class="loading-panel" id="loadingPanel" hidden aria-live="polite">
-            <div class="loading-orbit"><span>飯</span></div>
+            <svg class="loading-ramen" viewBox="0 0 200 150" aria-hidden="true">
+                <ellipse cx="100" cy="137" rx="62" ry="7" fill="#8f392720"/>
+                <path d="M35 77c4 35 28 54 65 54s61-19 65-54H35Z" fill="#fffaf0" stroke="#e7c9a8" stroke-width="3"/>
+                <ellipse cx="100" cy="77" rx="65" ry="16" fill="#e9a34f" stroke="#fffaf0" stroke-width="4"/>
+                <ellipse cx="100" cy="77" rx="54" ry="10" fill="#bd4d2e"/>
+                <g class="ramen-noodles" fill="none" stroke="#f5d18a" stroke-linecap="round" stroke-width="4">
+                    <path d="M94 31c-2 12 13 12 8 24s-14 13-9 25"/>
+                    <path d="M100 32c4 10-6 14 1 23s13 12 9 25"/>
+                    <path d="M106 33c-3 10 8 13 3 23s-10 14-5 24"/>
+                    <path d="M112 34c2 8-7 13 0 21s8 14 4 24" stroke="#ffe7a8" stroke-width="2.5"/>
+                </g>
+                <g class="ramen-chopsticks" fill="none" stroke="#996943" stroke-linecap="round" stroke-width="5">
+                    <path d="m72 14 43 25"/>
+                    <path d="m80 8 43 25"/>
+                </g>
+            </svg>
             <div class="eyebrow">A MOMENT, PLEASE</div>
             <h2>今日のあなたに合うお店を<br>探しています…</h2>
             <p>気分と好みに合わせて、東京のお店を選んでいます。</p>

@@ -43,9 +43,11 @@ button { color: inherit; }
 .form-note span { margin-right: 4px; color: var(--orange); }
 
 .loading-panel { min-height: 440px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.loading-orbit { width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 22px; border: 1px solid #f0d5ba; border-top-color: var(--tomato); border-radius: 50%; color: var(--tomato); animation: orbit 1.1s linear infinite; }
-.loading-orbit span { animation: orbit 1.1s linear infinite reverse; font-size: 18px; }
-@keyframes orbit { to { transform: rotate(360deg); } }
+.loading-ramen { width: 180px; height: 135px; margin-bottom: 15px; overflow: visible; }
+.ramen-noodles { animation: noodle-lift 1.2s ease-in-out infinite; }
+.ramen-chopsticks { animation: chopstick-bob 1.2s ease-in-out infinite; }
+@keyframes noodle-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes chopstick-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 .loading-panel h2 { margin: 12px 0 9px; font-size: 24px; line-height: 1.7; letter-spacing: -.05em; }
 .loading-panel p { color: #878b82; font-size: 11px; }
 
