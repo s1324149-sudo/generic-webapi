@@ -16,9 +16,15 @@ const OPENAI_API_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 app.post('/api/restaurants', async (req, res) => {
     try {
         const { mood, genre, budget, area, scene } = req.body || {};
+        const excludeNames = req.body?.excludeNames ?? [];
         const normalizedMood = typeof mood === 'string' ? mood.trim() : '';
         if (!normalizedMood || normalizedMood.length > 240) {
             return res.status(400).json({ error: '気分は1〜240文字で入力してください。' });
+        }
+        if (!Array.isArray(excludeNames)
+            || excludeNames.length > 30
+            || excludeNames.some((name) => typeof name !== 'string' || !name.trim() || name.length > 120)) {
+            return res.status(400).json({ error: '候補の指定が正しくありません。最初からやり直してください。' });
         }
         const choices = {
             genre: ['和食', 'ラーメン・麺', '肉料理', '寿司・海鮮', 'アジア・エスニック', 'おまかせ'],
@@ -32,8 +38,12 @@ app.post('/api/restaurants', async (req, res) => {
                 return res.status(400).json({ error: '診断の回答が正しくありません。最初からやり直してください。' });
             }
         }
+        const uniqueExcludedNames = [...new Set(excludeNames.map((name) => name.trim()))];
         const restaurantPrompt = fs.readFileSync('prompt-restaurants.md', 'utf8');
-        const finalPrompt = fillTemplate(restaurantPrompt, answers);
+        const finalPrompt = fillTemplate(restaurantPrompt, {
+            ...answers,
+            excludeNames: uniqueExcludedNames.length ? uniqueExcludedNames.join('\n') : 'なし',
+        });
 
         const result = await callOpenAI(finalPrompt);
         const validRecommendations = Array.isArray(result)

@@ -113,6 +113,12 @@
             </div>
             <div class="answer-summary" id="answerSummary"></div>
             <div class="recommendations" id="recommendations"></div>
+            <div class="more-actions">
+                <button type="button" class="more-button" id="moreButton">
+                    <span id="moreButtonLabel">もっと見る</span><span aria-hidden="true">↻</span>
+                </button>
+                <p class="more-status" id="moreStatus" role="status" aria-live="polite" hidden></p>
+            </div>
             <p class="results-note"><span>ⓘ</span> AIによる候補です。営業状況・営業時間・メニュー・価格は、地図やお店の公式情報で確認してください。</p>
             <a class="official-guide" href="https://www.gotokyo.org/jp/see-and-do/drinking-and-dining/index.html" target="_blank" rel="noopener noreferrer">東京の食をもっと探す <span>↗</span></a>
         </section>
@@ -127,6 +133,12 @@
         const loadingPanel = document.getElementById('loadingPanel');
         const results = document.getElementById('results');
         const errorMessage = document.getElementById('errorMessage');
+        const moreButton = document.getElementById('moreButton');
+        const moreButtonLabel = document.getElementById('moreButtonLabel');
+        const moreStatus = document.getElementById('moreStatus');
+        const editButton = document.getElementById('editButton');
+        let currentAnswers = null;
+        let shownRestaurants = [];
 
         document.getElementById('moodInput').addEventListener('input', (event) => {
             document.getElementById('moodCount').textContent = `${event.target.value.length} / 240`;
@@ -147,33 +159,13 @@
                 area: document.getElementById('areaSelect').value,
                 scene: document.getElementById('sceneSelect').value
             };
+            currentAnswers = answers;
+            shownRestaurants = [];
+            moreStatus.hidden = true;
 
             try {
-                const response = await fetch('api/restaurants', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(answers)
-                });
-                const contentType = response.headers.get('content-type') || '';
-                if (!contentType.includes('application/json')) {
-                    throw new Error('APIからJSON以外の応答が返りました。サーバーを再起動してページを読み直してください。');
-                }
-                let result;
-                try {
-                    result = JSON.parse(await response.text());
-                } catch {
-                    throw new Error('APIの応答を読み取れませんでした。もう一度お試しください。');
-                }
-                if (!response.ok) throw new Error(result.error || 'おすすめを作れませんでした。');
-                if (!Array.isArray(result.data) || result.data.length !== 3) {
-                    throw new Error('候補の形式を読み取れませんでした。もう一度お試しください。');
-                }
-                const required = ['name', 'area', 'genre', 'budget', 'reason', 'tryThis'];
-                result.data.forEach((restaurant) => {
-                    if (!restaurant || required.some((key) => typeof restaurant[key] !== 'string')) {
-                        throw new Error('候補の形式を読み取れませんでした。もう一度お試しください。');
-                    }
-                });
+                const result = await fetchRecommendations(answers);
+                shownRestaurants = result.data;
                 renderRecommendations(result.data, answers);
                 loadingPanel.hidden = true;
                 results.hidden = false;
@@ -189,17 +181,49 @@
             }
         });
 
-        function renderRecommendations(restaurants, answers) {
-            const summary = document.getElementById('answerSummary');
-            summary.replaceChildren();
-            [answers.mood, answers.genre, answers.budget, answers.area, answers.scene].forEach((answer) => {
-                const tag = document.createElement('span');
-                tag.textContent = answer;
-                summary.appendChild(tag);
+        async function fetchRecommendations(answers, excludeNames = []) {
+            const response = await fetch('/api/restaurants', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...answers, excludeNames })
             });
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('APIからJSON以外の応答が返りました。サーバーを再起動してページを読み直してください。');
+            }
+            let result;
+            try {
+                result = JSON.parse(await response.text());
+            } catch {
+                throw new Error('APIの応答を読み取れませんでした。もう一度お試しください。');
+            }
+            if (!response.ok) throw new Error(result.error || 'おすすめを作れませんでした。');
+            if (!Array.isArray(result.data) || result.data.length !== 3) {
+                throw new Error('候補の形式を読み取れませんでした。もう一度お試しください。');
+            }
+            const required = ['name', 'area', 'genre', 'budget', 'reason', 'tryThis'];
+            result.data.forEach((restaurant) => {
+                if (!restaurant || required.some((key) => typeof restaurant[key] !== 'string')) {
+                    throw new Error('候補の形式を読み取れませんでした。もう一度お試しください。');
+                }
+            });
+            return result;
+        }
+
+        function renderRecommendations(restaurants, answers, append = false) {
+            if (!append) {
+                const summary = document.getElementById('answerSummary');
+                summary.replaceChildren();
+                [answers.mood, answers.genre, answers.budget, answers.area, answers.scene].forEach((answer) => {
+                    const tag = document.createElement('span');
+                    tag.textContent = answer;
+                    summary.appendChild(tag);
+                });
+            }
 
             const list = document.getElementById('recommendations');
-            list.replaceChildren();
+            if (!append) list.replaceChildren();
+            const firstRank = list.children.length;
             restaurants.forEach((restaurant, index) => {
                 const card = document.createElement('article');
                 card.className = 'restaurant-card';
@@ -207,7 +231,7 @@
                 top.className = 'restaurant-top';
                 const rank = document.createElement('span');
                 rank.className = 'restaurant-rank';
-                rank.textContent = `PICK 0${index + 1}`;
+                rank.textContent = `PICK ${String(firstRank + index + 1).padStart(2, '0')}`;
                 const area = document.createElement('span');
                 area.className = 'restaurant-area';
                 area.textContent = `⌁ ${restaurant.area}`;
@@ -241,7 +265,42 @@
             });
         }
 
-        document.getElementById('editButton').addEventListener('click', () => {
+        moreButton.addEventListener('click', async () => {
+            if (!currentAnswers || moreButton.disabled) return;
+            errorMessage.hidden = true;
+            moreStatus.hidden = true;
+            moreButton.disabled = true;
+            editButton.disabled = true;
+            moreButtonLabel.textContent = '別の候補を探しています…';
+
+            try {
+                const excludeNames = shownRestaurants.map((restaurant) => restaurant.name).slice(-30);
+                const result = await fetchRecommendations(currentAnswers, excludeNames);
+                const shownNames = new Set(shownRestaurants.map((restaurant) => restaurant.name.trim().toLocaleLowerCase()));
+                const newRestaurants = result.data.filter((restaurant) => {
+                    const normalizedName = restaurant.name.trim().toLocaleLowerCase();
+                    if (shownNames.has(normalizedName)) return false;
+                    shownNames.add(normalizedName);
+                    return true;
+                });
+                if (newRestaurants.length === 0) {
+                    throw new Error('新しい候補を見つけられませんでした。もう一度お試しください。');
+                }
+                shownRestaurants.push(...newRestaurants);
+                renderRecommendations(newRestaurants, currentAnswers, true);
+                moreStatus.textContent = `${newRestaurants.length}件の候補を追加しました。`;
+                moreStatus.hidden = false;
+            } catch (error) {
+                errorMessage.textContent = error.message || '通信に失敗しました。時間をおいて再度お試しください。';
+                errorMessage.hidden = false;
+            } finally {
+                moreButton.disabled = false;
+                editButton.disabled = false;
+                moreButtonLabel.textContent = 'もっと見る';
+            }
+        });
+
+        editButton.addEventListener('click', () => {
             results.hidden = true;
             form.hidden = false;
             document.getElementById('moodInput').focus();
